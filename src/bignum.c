@@ -115,3 +115,46 @@ void PrintBigNum(IN BigNum bigNum, size_t bigNumSize) {
         printf("%0*llX", (N + 3) / 4, (unsigned long long)BitsArrayGet(bigNum, i));
     }
 }
+
+size_t AddBigNum(IN BigNum bigNum1, IN BigNum bigNum2, OUT BigNum res,
+                 size_t bigNum1Size, size_t bigNum2Size) {
+    size_t maxSize = (bigNum1Size > bigNum2Size) ? bigNum1Size : bigNum2Size;
+    size_t resultSize = maxSize + 1; /* +1 для возможного переполнения */
+    
+    BitsArrayMaxType carry = 0;
+    size_t i;
+    
+    for (i = 0; i < maxSize; i++) {
+        BitsArrayMaxType val1 = (i < bigNum1Size) ? BitsArrayGet(bigNum1, i) : 0;
+        BitsArrayMaxType val2 = (i < bigNum2Size) ? BitsArrayGet(bigNum2, i) : 0;
+        
+        BitsArrayMaxType sum = val1 + val2 + carry;
+        carry = (sum >> N) & 1;
+        BitsArraySet(res, i, sum & N_BIT_MASK);
+    }
+    
+    /* Обрабатываем последний перенос */
+    if (carry) {
+        BitsArraySet(res, i, carry);
+        return resultSize;
+    }
+    
+    return maxSize;
+}
+
+int CompareBigNum(BigNum num1, BigNum num2, size_t size1, size_t size2) {
+    /* Сравниваем размеры */
+    if (size1 > size2) return 1;
+    if (size1 < size2) return -1;
+    
+    /* Размеры равны, сравниваем поэлементно от старшего к младшему */
+    for (size_t i = size1; i > 0; i--) {
+        BitsArrayMaxType val1 = BitsArrayGet(num1, i - 1);
+        BitsArrayMaxType val2 = BitsArrayGet(num2, i - 1);
+        
+        if (val1 > val2) return 1;
+        if (val1 < val2) return -1;
+    }
+    
+    return 0;
+}
