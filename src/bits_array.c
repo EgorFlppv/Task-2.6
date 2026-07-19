@@ -1,20 +1,20 @@
-/**
- * @file bits_array.c
- * @brief Реализация функций битового массива
- * @author Ваше Имя
- * @group Ваша Группа
+/*
+Реализация функций битового массива
+
+ФИО: Филиппов Егор Ильич
+Группа: МК-102
  */
 
 #include "bits_array.h"
 #include <string.h>
 
-/* Количество бит в одном слове */
+// Количество бит в одном слове 
 #define BITS_PER_WORD (sizeof(BitsArrayElementType) * 8)
 
-/* Маска для N бит */
+// Маска для N бит 
 #define N_BIT_MASK ((1ULL << N) - 1)
 
-/* Количество N-битных элементов в одном слове */
+// Количество N-битных элементов в одном слове 
 #define ELEMENTS_PER_WORD (BITS_PER_WORD / N)
 
 size_t BitsArrayWordsCount(size_t elements) {
@@ -48,9 +48,9 @@ void BitsArraySet(BitsArray bitsArray, unsigned int i, BitsArrayMaxType value) {
     unsigned int elementIndex = i % ELEMENTS_PER_WORD;
     unsigned int shift = elementIndex * N;
     
-    /* Очищаем текущий N-битный элемент */
+    // Очищаем текущий N-битный элемент 
     bitsArray[wordIndex] &= ~(N_BIT_MASK << shift);
     
-    /* Устанавливаем новое значение */
+    // Устанавливаем новое значение 
     bitsArray[wordIndex] |= ((BitsArrayElementType)(value & N_BIT_MASK) << shift);
 }
