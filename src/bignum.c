@@ -86,3 +86,32 @@ BigNum GetBigNumByStr(IN const char *str, OUT size_t *bigNumSize) {
     
     return bigNum;
 }
+
+void PrintBigNum(IN BigNum bigNum, size_t bigNumSize) {
+    if (!bigNum || bigNumSize == 0) {
+        printf("0");
+        return;
+    }
+    
+    /* Находим старший ненулевой элемент */
+    int startIndex = -1;
+    for (size_t i = bigNumSize; i > 0; i--) {
+        if (BitsArrayGet(bigNum, i - 1) != 0) {
+            startIndex = (int)(i - 1);
+            break;
+        }
+    }
+    
+    if (startIndex == -1) {
+        printf("0");
+        return;
+    }
+    
+    /* Выводим старший элемент без ведущих нулей */
+    printf("%llX", (unsigned long long)BitsArrayGet(bigNum, startIndex));
+    
+    /* Выводим остальные элементы с ведущими нулями */
+    for (int i = startIndex - 1; i >= 0; i--) {
+        printf("%0*llX", (N + 3) / 4, (unsigned long long)BitsArrayGet(bigNum, i));
+    }
+}
