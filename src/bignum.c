@@ -158,3 +158,35 @@ int CompareBigNum(BigNum num1, BigNum num2, size_t size1, size_t size2) {
     
     return 0;
 }
+
+size_t SubBigNum(IN BigNum bigNum1, IN BigNum bigNum2, OUT BigNum res,
+                 size_t bigNum1Size, size_t bigNum2Size) {
+    /* Предполагаем, что bigNum1 >= bigNum2 */
+    size_t maxSize = bigNum1Size;
+    
+    BitsArrayMaxType borrow = 0;
+    
+    for (size_t i = 0; i < maxSize; i++) {
+        BitsArrayMaxType val1 = BitsArrayGet(bigNum1, i);
+        BitsArrayMaxType val2 = (i < bigNum2Size) ? BitsArrayGet(bigNum2, i) : 0;
+        
+        BitsArrayMaxType diff = val1 - val2 - borrow;
+        
+        if (val1 < (val2 + borrow)) {
+            borrow = 1;
+            diff += (1ULL << N);
+        } else {
+            borrow = 0;
+        }
+        
+        BitsArraySet(res, i, diff & N_BIT_MASK);
+    }
+    
+    /* Находим реальный размер результата (убираем ведущие нули) */
+    size_t resultSize = maxSize;
+    while (resultSize > 1 && BitsArrayGet(res, resultSize - 1) == 0) {
+        resultSize--;
+    }
+    
+    return resultSize;
+}
